@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad Sumativa - Diagrama de Amenazas OWASP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 3px solid #667eea;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 20px 30px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: -3px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            font-size: 2em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #2a5298;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .stride-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stride-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stride-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .stride-card.spoofing { border-left-color: #e74c3c; }
+        .stride-card.tampering { border-left-color: #e67e22; }
+        .stride-card.repudiation { border-left-color: #f39c12; }
+        .stride-card.information { border-left-color: #3498db; }
+        .stride-card.denial { border-left-color: #9b59b6; }
+        .stride-card.elevation { border-left-color: #1abc9c; }
+
+        .stride-card h4 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .case-study {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid #667eea;
+        }
+
+        .components-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .component {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .component:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .component-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .diagram-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 3px solid #667eea;
+            overflow-x: auto;
+        }
+
+        .diagram {
+            min-width: 800px;
+            position: relative;
+            height: 600px;
+            margin: 0 auto;
+        }
+
+        .diagram-node {
+            position: absolute;
+            background: white;
+            border: 3px solid #2a5298;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .diagram-node:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .diagram-node.client { top: 50px; left: 50px; background: #3498db; color: white; }
+        .diagram-node.web-server { top: 50px; left: 350px; background: #e74c3c; color: white; }
+        .diagram-node.app-server { top: 200px; left: 350px; background: #e67e22; color: white; }
+        .diagram-node.database { top: 200px; left: 650px; background: #9b59b6; color: white; }
+        .diagram-node.cloud { top: 350px; left: 350px; background: #1abc9c; color: white; }
+        .diagram-node.chat { top: 350px; left: 650px; background: #f39c12; color: white; }
+        .diagram-node.game-server { top: 500px; left: 350px; background: #16a085; color: white; }
+
+        .threat-arrow {
+            position: absolute;
+            height: 3px;
+            background: #e74c3c;
+            transform-origin: left center;
+            opacity: 0.7;
+        }
+
+        .threat-label {
+            position: absolute;
+            background: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .threat-level {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .threat-level.high {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .threat-level.medium {
+            background: #f39c12;
+            color: white;
+        }
+
+        .threat-level.low {
+            background: #3498db;
+            color: white;
+        }
+
+        .mitigation {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .tools-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .tool-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #667eea;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .tool-card h4 {
+            color: #2a5298;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border: 2px solid #333;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ Diagrama de Amenazas OWASP</h1>
+            <p>Actividad Sumativa - Metodología STRIDE aplicada a GameConnect</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('teoria')">📚 Teoría</button>
+            <button class="tab" onclick="showTab('caso')">🎮 Caso Práctico</button>
+            <button class="tab" onclick="showTab('diagrama')">📊 Diagrama</button>
+            <button class="tab" onclick="showTab('amenazas')">⚠️ Análisis de Amenazas</button>
+            <button class="tab" onclick="showTab('herramientas')">🔧 Herramientas</button>
+        </div>
+
+        <div class="content">
+            <!-- TAB 1: TEORÍA -->
+            <div id="teoria" class="tab-content active">
+                <h2>¿Qué es un Diagrama de Amenazas?</h2>
+                <p style="font-size: 1.1em; margin: 20px 0;">
+                    Un <strong>Diagrama de Amenazas</strong> es una representación visual de las amenazas y riesgos 
+                    potenciales en un sistema o aplicación. Permite identificar puntos críticos de seguridad y 
+                    planificar mitigaciones efectivas.
+                </p>
+
+                <h3>Metodología STRIDE</h3>
+                <p style="margin: 20px 0;">
+                    STRIDE es un modelo de clasificación de amenazas desarrollado por Microsoft que categoriza 
+                    las amenazas de seguridad en seis tipos principales:
+                </p>
+
+                <div class="stride-grid">
+                    <div class="stride-card spoofing">
+                        <h4>🎭 Spoofing (Suplantación)</h4>
+                        <p><strong>Definición:</strong> Hacerse pasar por otra entidad (usuario, sistema, etc.)</p>
+                        <p><strong>Ejemplo:</strong> Robo de credenciales, falsificación de identidad</p>
+                        <p><strong>Contramedida:</strong> Autenticación fuerte, MFA, certificados digitales</p>
+                    </div>
+
+                    <div class="stride-card tampering">
+                        <h4>🔧 Tampering (Manipulación)</h4>
+                        <p><strong>Definición:</strong> Modificación maliciosa de datos o código</p>
+                        <p><strong>Ejemplo:</strong> Inyección SQL, modificación de datos en tránsito</p>
+                        <p><strong>Contramedida:</strong> Validación de entrada, integridad de datos, firmas digitales</p>
+                    </div>
+
+                    <div class="stride-card repudiation">
+                        <h4>🚫 Repudiation (Repudio)</h4>
+                        <p><strong>Definición:</strong> Negar haber realizado una acción</p>
+                        <p><strong>Ejemplo:</strong> Usuario niega haber realizado una transacción</p>
+                        <p><strong>Contramedida:</strong> Logs de auditoría, firmas digitales, timestamps</p>
+                    </div>
+
+                    <div class="stride-card information">
+                        <h4>🔍 Information Disclosure (Divulgación de Información)</h4>
+                        <p><strong>Definición:</strong> Exposición de información confidencial</p>
+                        <p><strong>Ejemplo:</strong> Fuga de datos, exposición de credenciales</p>
+                        <p><strong>Contramedida:</strong> Cifrado, control de acceso, enmascaramiento de datos</p>
+                    </div>
+
+                    <div class="stride-card denial">
+                        <h4>⛔ Denial of Service (Denegación de Servicio)</h4>
+                        <p><strong>Definición:</strong> Hacer que un sistema no esté disponible</p>
+                        <p><strong>Ejemplo:</strong> Ataques DDoS, consumo excesivo de recursos</p>
+                        <p><strong>Contramedida:</strong> Rate limiting, balanceo de carga, WAF</p>
+                    </div>
+
+                    <div class="stride-card elevation">
+                        <h4>⬆️ Elevation of Privilege (Elevación de Privilegios)</h4>
+                        <p><strong>Definición:</strong> Obtener permisos no autorizados</p>
+                        <p><strong>Ejemplo:</strong> Explotar vulnerabilidades para obtener acceso admin</p>
+                        <p><strong>Contramedida:</strong> Principio de mínimo privilegio, validación de permisos</p>
+                    </div>
+                </div>
+
+                <h3>Pasos para crear un Diagrama de Amenazas</h3>
+                <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; margin: 20px 0;">
+                    <ol style="font-size: 1.1em; line-height: 2;">
+                        <li><strong>Identificar componentes del sistema:</strong> Servidores web, bases de datos, clientes, APIs</li>
+                        <li><strong>Identificar flujos de datos:</strong> Entrada de usuario → servidor → base de datos</li>
+                        <li><strong>Identificar amenazas según STRIDE:</strong> Analizar cada componente y flujo</li>
+                        <li><strong>Representar visualmente:</strong> Dibujar cajas, flechas y marcar amenazas</li>
+                        <li><strong>Documentar mitigaciones:</strong> Definir controles de seguridad</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- TAB 2: CASO PRÁCTICO -->
+            <div id="caso" class="tab-content">
+                <h2>🎮 Caso Práctico: GameConnect</h2>
+                
+                <div class="case-study">
+                    <h3>Descripción del Sistema</h3>
+                    <p style="font-size: 1.1em; margin: 15px 0;">
+                        <strong>GameConnect</strong> es una plataforma de videojuegos en línea que permite a los jugadores:
+                    </p>
+                    <ul style="font-size: 1.1em; line-height: 2; margin-left: 30px;">
+                        <li>✅ Registrarse y crear perfiles personalizados</li>
+                        <li>✅ Iniciar sesión para acceder a su cuenta</li>
+                        <li>✅ Guardar progresos en la nube</li>
+                        <li>✅ Jugar partidas multijugador en línea</li>
+                        <li>✅ Comunicarse a través de un chat integrado</li>
+                    </ul>
+                </div>
+
+                <h3>Componentes del Sistema</h3>
+                <div class="components-list">
+                    <div class="component">
+                        <div class="component-icon">💻</div>
+                        <h4>Cliente Web/App</h4>
+                        <p>Navegador o aplicación móvil del jugador</p>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">🌐</div>
+                        <h4>Servidor Web</h4>
+                        <p>Frontend y gestión de sesiones</p>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">⚙️</div>
+                        <h4>Servidor de Aplicación</h4>
+                        <p>Lógica de negocio y autenticación</p>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">🗄️</div>
+                        <h4>Base de Datos</h4>
+                        <p>Almacenamiento de usuarios y perfiles</p>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">☁️</div>
+                        <h4>Almacenamiento Cloud</h4>
+                        <p>Guardado de progresos y partidas</p>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">💬</div>
+                        <h4>Servidor de Chat</h4>
+                        <p>Comunicación en tiempo real</p>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">🎮</div>
+                        <h4>Servidor de Juego</h4>
+                        <p>Gestión de partidas multijugador</p>
+                    </div>
+                </div>
+
+                <h3>Flujos de Datos Principales</h3>
+                <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; margin: 20px 0;">
+                    <ol style="font-size: 1.1em; line-height: 2;">
+                        <li><strong>Registro/Login:</strong> Cliente → Servidor Web → Servidor App → Base de Datos</li>
+                        <li><strong>Guardado de Progreso:</strong> Cliente → Servidor App → Almacenamiento Cloud</li>
+                        <li><strong>Partida Multijugador:</strong> Cliente ↔ Servidor de Juego ↔ Otros Clientes</li>
+                        <li><strong>Chat:</strong> Cliente → Servidor de Chat → Otros Clientes</li>
+                        <li><strong>Consulta de Perfil:</strong> Cliente → Servidor App → Base de Datos</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- TAB 3: DIAGRAMA -->
+            <div id="diagrama" class="tab-content">
+                <h2>📊 Diagrama de Arquitectura y Amenazas</h2>
+                
+                <div class="legend">
+                    <h3 style="width: 100%; margin-bottom: 10px;">Leyenda de Componentes:</h3>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #3498db;"></div>
+                        <span>Cliente (Navegador/App)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #e74c3c;"></div>
+                        <span>Servidor Web</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #e67e22;"></div>
+                        <span>Servidor de Aplicación</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #9b59b6;"></div>
+                        <span>Base de Datos</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #1abc9c;"></div>
+                        <span>Almacenamiento Cloud</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f39c12;"></div>
+                        <span>Servidor de Chat</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #16a085;"></div>
+                        <span>Servidor de Juego</span>
+                    </div>
+                </div>
+
+                <div class="diagram-container">
+                    <div class="diagram">
+                        <div class="diagram-node client">
+                            💻<br>Cliente<br>(Navegador/App)
+                        </div>
+                        <div class="diagram-node web-server">
+                            🌐<br>Servidor<br>Web
+                        </div>
+                        <div class="diagram-node app-server">
+                            ⚙️<br>Servidor de<br>Aplicación
+                        </div>
+                        <div class="diagram-node database">
+                            🗄️<br>Base de<br>Datos
+                        </div>
+                        <div class="diagram-node cloud">
+                            ☁️<br>Almacenamiento<br>Cloud
+                        </div>
+                        <div class="diagram-node chat">
+                            💬<br>Servidor de<br>Chat
+                        </div>
+                        <div class="diagram-node game-server">
+                            🎮<br>Servidor de<br>Juego
+                        </div>
+
+                        <!-- Flechas de conexión (simuladas con SVG sería mejor, pero usamos CSS) -->
+                        <svg style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                            <!-- Cliente a Servidor Web -->
+                            <line x1="170" y1="80" x2="350" y2="80" stroke="#2c3e50" stroke-width="3" marker-end="url(#arrowhead)"/>
+                            <text x="250" y="70" fill="#e74c3c" font-weight="bold" font-size="12">⚠️ XSS, CSRF</text>
+                            
+                            <!-- Servidor Web a App Server -->
+                            <line x1="410" y1="110" x2="410" y2="200" stroke="#2c3e50" stroke-width="3" marker-end="url(#arrowhead)"/>
+                            <text x="420" y="160" fill="#e74c3c" font-weight="bold" font-size="12">⚠️ Inyección</text>
+                            
+                            <!-- App Server a Database -->
+                            <line x1="490" y1="230" x2="650" y2="230" stroke="#2c3e50" stroke-width="3" marker-end="url(#arrowhead)"/>
+                            <text x="540" y="220" fill="#e74c3c" font-weight="bold" font-size="12">⚠️ SQL Injection</text>
+                            
+                            <!-- App Server a Cloud -->
+                            <line x1="410" y1="270" x2="410" y2="350" stroke="#2c3e50" stroke-width="3" marker-end="url(#arrowhead)"/>
+                            <text x="420" y="315" fill="#e74c3c" font-weight="bold" font-size="12">⚠️ Acceso no autorizado</text>
+                            
+                            <!-- Cliente a Chat -->
+                            <line x1="170" y1="100" x2="650" y2="380" stroke="#2c3e50" stroke-width="2" stroke-dasharray="5,5"/>
+                            <text x="350" y="220" fill="#f39c12" font-weight="bold" font-size="12">⚠️ Spam, XSS</text>
+                            
+                            <!-- Cliente a Game Server -->
+                            <line x1="110" y1="120" x2="350" y2="530" stroke="#2c3e50" stroke-width="2" stroke-dasharray="5,5"/>
+                            <text x="180" y="300" fill="#9b59b6" font-weight="bold" font-size="12">⚠️ Cheating, DDoS</text>
+                            
+                            <defs>
+                                <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                    <polygon points="0 0, 10 3, 0 6" fill="#2c3e50" />
+                                </marker>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+
+                <div style="background: #fff3cd; border-left: 5px solid #ffc107; padding: 20px; margin: 30px 0; border-radius: 5px;">
+                    <h4 style="color: #856404; margin-bottom: 10px;">💡 Nota sobre el Diagrama</h4>
+                    <p style="color: #856404;">
+                        Este diagrama muestra los componentes principales de GameConnect y las amenazas identificadas 
+                        en cada flujo de datos. Las líneas rojas indican puntos críticos de vulnerabilidad que requieren 
+                        atención especial en la implementación de controles de seguridad.
+                    </p>
+                </div>
+            </div>
+
+            <!-- TAB 4: ANÁLISIS DE AMENAZAS -->
+            <div id="amenazas" class="tab-content">
+                <h2>⚠️ Análisis Detallado de Amenazas STRIDE</h2>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Componente</th>
+                            <th>Categoría STRIDE</th>
+                            <th>Amenaza</th>
+                            <th>Nivel</th>
+                            <th>Mitigación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Login/Registro</strong></td>
+                            <td>🎭 Spoofing</td>
+                            <td>Suplantación de identidad mediante robo de credenciales</td>
+                            <td><span class="threat-level high">ALTO</span></td>
+                            <td>
+                                • Implementar MFA (autenticación multifactor)<br>
+                                • Usar OAuth 2.0 / OpenID Connect<br>
+                                • Hashear contraseñas con bcrypt/Argon2<br>
+                                • Implementar CAPTCHA
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Formularios Web</strong></td>
+                            <td>🔧 Tampering</td>
+                            <td>Inyección SQL en formularios de login y registro</td>
+                            <td><span class="threat-level high">ALTO</span></td>
+                            <td>
+                                • Usar consultas parametrizadas (Prepared Statements)<br>
+                                • Validación de entrada en cliente y servidor<br>
+                                • ORM con protección contra inyección<br>
+                                • Principio de mínimo privilegio en BD
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Transacciones</strong></td>
+                            <td>🚫 Repudiation</td>
+                            <td>Usuario niega haber realizado acciones (compras, chat ofensivo)</td>
+                            <td><span class="threat-level medium">MEDIO</span></td>
+                            <td>
+                                • Logs de auditoría completos con timestamps<br>
+                                • Firmas digitales en transacciones críticas<br>
+                                • Sistema de trazabilidad inmutable<br>
+                                • Almacenamiento seguro de logs
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Base de Datos</strong></td>
+                            <td>🔍 Information Disclosure</td>
+                            <td>Exposición de datos sensibles (contraseñas, datos personales)</td>
+                            <td><span class="threat-level high">ALTO</span></td>
+                            <td>
+                                • Cifrado de datos en reposo (AES-256)<br>
+                                • Cifrado en tránsito (TLS 1.3)<br>
+                                • Enmascaramiento de datos sensibles<br>
+                                • Control de acceso basado en roles (RBAC)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Servidor de Juego</strong></td>
+                            <td>⛔ Denial of Service</td>
+                            <td>Ataques DDoS que saturan el servidor</td>
+                            <td><span class="threat-level high">ALTO</span></td>
+                            <td>
+                                • Implementar rate limiting<br>
+                                • CDN con protección DDoS (Cloudflare, AWS Shield)<br>
+                                • Balanceo de carga<br>
+                                • WAF (Web Application Firewall)<br>
+                                • Monitoreo de tráfico anómalo
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>API/Backend</strong></td>
+                            <td>⬆️ Elevation of Privilege</td>
+                            <td>Explotación de vulnerabilidades para obtener acceso admin</td>
+                            <td><span class="threat-level high">ALTO</span></td>
+                            <td>
+                                • Principio de mínimo privilegio<br>
+                                • Validación estricta de permisos en cada endpoint<br>
+                                • Tokens JWT con expiración corta<br>
+                                • Auditoría de cambios de privilegios
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cliente Web</strong></td>
+                            <td>🔧 Tampering</td>
+                            <td>Ataques XSS (Cross-Site Scripting)</td>
+                            <td><span class="threat-level high">ALTO</span></td>
+                            <td>
+                                • Sanitización de entrada/salida<br>
+                                • Content Security Policy (CSP)<br>
+                                • Escapar caracteres especiales<br>
+                                • Usar frameworks con protección XSS (React, Vue)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sesiones</strong></td>
+                            <td>🎭 Spoofing</td>
+                            <td>Secuestro de sesión (Session Hijacking)</td>
+                            <td><span class="threat-level high">ALTO</span></td>
+                            <td>
+                                • Cookies con flags HttpOnly y Secure<br>
+                                • Regeneración de ID de sesión tras login<br>
+                                • Timeout de sesión automático<br>
+                                • Validación de IP/User-Agent
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Chat</strong></td>
+                            <td>🔧 Tampering</td>
+                            <td>Inyección de scripts maliciosos en mensajes</td>
+                            <td><span class="threat-level medium">MEDIO</span></td>
+                            <td>
+                                • Sanitización de mensajes<br>
+                                • Filtrado de contenido malicioso<br>
+                                • Rate limiting en mensajes<br>
+                                • Sistema de reportes y moderación
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Almacenamiento Cloud</strong></td>
+                            <td>🔍 Information Disclosure</td>
+                            <td>Acceso no autorizado a partidas guardadas</td>
+                            <td><span class="threat-level medium">MEDIO</span></td>
+                            <td>
+                                • Cifrado de archivos en cloud<br>
+                                • Políticas de acceso estrictas (IAM)<br>
+                                • Autenticación para cada acceso<br>
+                                • Auditoría de accesos
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Servidor de Juego</strong></td>
+                            <td>🔧 Tampering</td>
+                            <td>Cheating y modificación de datos del juego</td>
+                            <td><span class="threat-level medium">MEDIO</span></td>
+                            <td>
+                                • Validación server-side de todas las acciones<br>
+                                • Anti-cheat systems<br>
+                                • Detección de comportamiento anómalo<br>
+                                • Sistema de reportes y bans
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>API REST</strong></td>
+                            <td>⛔ Denial of Service</td>
+                            <td>Abuso de endpoints sin rate limiting</td>
+                            <td><span class="threat-level medium">MEDIO</span></td>
+                            <td>
+                                • Rate limiting por IP/usuario<br>
+                                • Throttling de peticiones<br>
+                                • Validación de tamaño de payload<br>
+                                • Timeout en operaciones largas
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Resumen de Prioridades</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 30px 0;">
+                    <div style="background: #f8d7da; padding: 25px; border-radius: 10px; border-left: 5px solid #e74c3c;">
+                        <h4 style="color: #721c24; margin-bottom: 10px;">🔴 Prioridad ALTA</h4>
+                        <ul style="color: #721c24; line-height: 1.8;">
+                            <li>Implementar MFA</li>
+                            <li>Protección contra SQL Injection</li>
+                            <li>Cifrado de datos sensibles</li>
+                            <li>Protección DDoS</li>
+                            <li>Prevención de XSS</li>
+                            <li>Control de privilegios</li>
+                        </ul>
+                    </div>
+                    <div style="background: #fff3cd; padding: 25px; border-radius: 10px; border-left: 5px solid #f39c12;">
+                        <h4 style="color: #856404; margin-bottom: 10px;">🟡 Prioridad MEDIA</h4>
+                        <ul style="color: #856404; line-height: 1.8;">
+                            <li>Sistema de auditoría</li>
+                            <li>Protección del chat</li>
+                            <li>Anti-cheat systems</li>
+                            <li>Rate limiting en APIs</li>
+                            <li>Seguridad en cloud storage</li>
+                        </ul>
+                    </div>
+                    <div style="background: #d1ecf1; padding: 25px; border-radius: 10px; border-left: 5px solid #3498db;">
+                        <h4 style="color: #0c5460; margin-bottom: 10px;">🔵 Prioridad BAJA</h4>
+                        <ul style="color: #0c5460; line-height: 1.8;">
+                            <li>Mejoras en UX de seguridad</li>
+                            <li>Notificaciones de seguridad</li>
+                            <li>Dashboard de seguridad</li>
+                            <li>Métricas y reportes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: HERRAMIENTAS -->
+            <div id="herramientas" class="tab-content">
+                <h2>🔧 Herramientas para Crear Diagramas de Amenazas</h2>
+                
+                <div class="tools-section">
+                    <div class="tool-card">
+                        <h4>📐 Draw.io / diagrams.net</h4>
+                        <p><strong>Tipo:</strong> Gratuito, Web/Desktop</p>
+                        <p><strong>Ventajas:</strong></p>
+                        <ul style="text-align: left; margin: 15px 0;">
+                            <li>Completamente gratuito</li>
+                            <li>No requiere registro</li>
+                            <li>Plantillas de seguridad</li>
+                            <li>Exportación múltiple</li>
+                        </ul>
+                        <a href="https://app.diagrams.net/" target="_blank" class="btn">Abrir Draw.io</a>
+                    </div>
+
+                    <div class="tool-card">
+                        <h4>📊 Microsoft Visio</h4>
+                        <p><strong>Tipo:</strong> Pago, Desktop</p>
+                        <p><strong>Ventajas:</strong></p>
+                        <ul style="text-align: left; margin: 15px 0;">
+                            <li>Profesional y robusto</li>
+                            <li>Integración con Office</li>
+                            <li>Plantillas avanzadas</li>
+                            <li>Colaboración en equipo</li>
+                        </ul>
+                        <a href="https://www.microsoft.com/es-es/microsoft-365/visio" target="_blank" class="btn">Ver Visio</a>
+                    </div>
+
+                    <div class="tool-card">
+                        <h4>☁️ Lucidchart</h4>
+                        <p><strong>Tipo:</strong> Freemium, Web</p>
+                        <p><strong>Ventajas:</strong></p>
+                        <ul style="text-align: left; margin: 15px 0;">
+                            <li>Interfaz intuitiva</li>
+                            <li>Colaboración en tiempo real</li>
+                            <li>Plantillas de seguridad</li>
+                            <li>Integración con Google Drive</li>
+                        </ul>
+                        <a href="https://www.lucidchart.com/" target="_blank" class="btn">Ir a Lucidchart</a>
+                    </div>
+
+                    <div class="tool-card">
+                        <h4>🛡️ Microsoft Threat Modeling Tool</h4>
+                        <p><strong>Tipo:</strong> Gratuito, Desktop</p>
+                        <p><strong>Ventajas:</strong></p>
+                        <ul style="text-align: left; margin: 15px 0;">
+                            <li>Específico para STRIDE</li>
+                            <li>Análisis automático</li>
+                            <li>Recomendaciones de seguridad</li>
+                            <li>Reportes detallados</li>
+                        </ul>
+                        <a href="https://aka.ms/threatmodelingtool" target="_blank" class="btn">Descargar TMT</a>
+                    </div>
+
+                    <div class="tool-card">
+                        <h4>🎨 Miro</h4>
+                        <p><strong>Tipo:</strong> Freemium, Web</p>
+                        <p><strong>Ventajas:</strong></p>
+                        <ul style="text-align: left; margin: 15px 0;">
+                            <li>Pizarra colaborativa</li>
+                            <li>Ideal para workshops</li>
+                            <li>Plantillas personalizables</li>
+                            <li>Integración con Slack/Teams</li>
+                        </ul>
+                        <a href="https://miro.com/" target="_blank" class="btn">Probar Miro</a>
+                    </div>
+
+                    <div class="tool-card">
+                        <h4>🔷 PlantUML</h4>
+                        <p><strong>Tipo:</strong> Gratuito, Código</p>
+                        <p><strong>Ventajas:</strong></p>
+                        <ul style="text-align: left; margin: 15px 0;">
+                            <li>Diagramas como código</li>
+                            <li>Control de versiones</li>
+                            <li>Automatización</li>
+                            <li>Integración con CI/CD</li>
+                        </ul>
+                        <a href="https://plantuml.com/" target="_blank" class="btn">Ver PlantUML</a>
+                    </div>
+                </div>
+
+                <h3>Recursos Adicionales</h3>
+                <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; margin: 30px 0;">
+                    <h4>📚 Documentación y Guías</h4>
+                    <ul style="font-size: 1.1em; line-height: 2; margin: 15px 0 15px 30px;">
+                        <li><a href="https://owasp.org/www-community/Threat_Modeling" target="_blank">OWASP Threat Modeling</a></li>
+                        <li><a href="https://www.microsoft.com/en-us/securityengineering/sdl/threatmodeling" target="_blank">Microsoft SDL Threat Modeling</a></li>
+                        <li><a href="https://cheatsheetseries.owasp.org/" target="_blank">OWASP Cheat Sheet Series</a></li>
+                        <li><a href="https://www.sans.org/security-resources/" target="_blank">SANS Security Resources</a></li>
+                    </ul>
+
+                    <h4 style="margin-top: 30px;">🎓 Cursos y Certificaciones</h4>
+                    <ul style="font-size: 1.1em; line-height: 2; margin: 15px 0 15px 30px;">
+                        <li>OWASP Top 10 Training</li>
+                        <li>Certified Secure Software Lifecycle Professional (CSSLP)</li>
+                        <li>Offensive Security Certified Professional (OSCP)</li>
+                        <li>Certified Ethical Hacker (CEH)</li>
+                    </ul>
+                </div>
+
+                <div style="background: #d4edda; border-left: 5px solid #28a745; padding: 20px; margin: 30px 0; border-radius: 5px;">
+                    <h4 style="color: #155724; margin-bottom: 10px;">✅ Recomendación</h4>
+                    <p style="color: #155724; font-size: 1.1em;">
+                        Para comenzar, se recomienda usar <strong>Draw.io</strong> por su facilidad de uso y ser completamente 
+                        gratuito. Para proyectos más avanzados, <strong>Microsoft Threat Modeling Tool</strong> ofrece 
+                        análisis automático basado en STRIDE.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p><strong>Actividad Sumativa - Diagrama de Amenazas OWASP</strong></p>
+        <p>Metodología STRIDE aplicada a GameConnect | Clase 03/11/2025</p>
+        <p style="margin-top: 10px; opacity: 0.8;">🛡️ Seguridad Informática - Análisis de Amenazas</p>
+    </footer>
+
+    <script>
+        function showTab(tabName) {
+            // Ocultar todos los contenidos
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Desactivar todos los tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Mostrar el contenido seleccionado
+            document.getElementById(tabName).classList.add('active');
+            
+            // Activar el tab seleccionado
+            event.target.classList.add('active');
+            
+            // Scroll al inicio
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Agregar interactividad a los nodos del diagrama
+        document.addEventListener('DOMContentLoaded', function() {
+            const nodes = document.querySelectorAll('.diagram-node');
+            nodes.forEach(node => {
+                node.addEventListener('click', function() {
+                    const nodeName = this.textContent.trim();
+                    alert('Componente: ' + nodeName + '\n\nHaz clic en la pestaña "Análisis de Amenazas" para ver las vulnerabilidades específicas de este componente.');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
